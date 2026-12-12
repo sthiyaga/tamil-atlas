@@ -81,6 +81,7 @@
   .chip:hover, .chip:focus-visible { border-color: var(--turmeric); outline: none; }
   .chip small { font-family: var(--sans); color: var(--muted); margin-left: 4px; }
   .section { display: flex; flex-direction: column; gap: 8px; }
+.about { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink, inherit); text-wrap: pretty; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .btn { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; padding: 8px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; }
   .btn.primary { background: var(--turmeric); color: var(--bg); }
@@ -192,6 +193,7 @@
 
 <script src="./data.js"></script>
 <script src="./dates.js"></script>
+<script src="./descriptions.js"></script>
 <script type="module">
 import ForceGraph3D from "https://esm.sh/3d-force-graph@1?deps=three@0.180.0";
 import SpriteText from "https://esm.sh/three-spritetext@1?deps=three@0.180.0";
@@ -559,6 +561,7 @@ function groupedByFamily(works) {
     return ws.length ? `<div class="group">${esc(en)} · ${ws.length}</div>${ws.map((w) => row(w, "PM " + w.no)).join("")}` : "";
   }).join("");
 }
+const CLASSICAL_ERAS = new Set(["sangam", "post", "bhakti", "chola", "late"]);
 const section = (label, inner) => `<div class="section"><span class="label">${label}</span>${inner}</div>`;
 
 function renderDetail(n) {
@@ -574,6 +577,8 @@ function renderDetail(n) {
     const tagged = adj.get(n.id).has(tag.id);
     html += `<span class="kicker">Entry · PM ${esc(n.no)}</span>
       <h2 lang="ta">${esc(n.ta)}</h2>${n.rom ? `<p class="sub">${esc(n.rom)}</p>` : ""}`;
+    const about = CLASSICAL_ERAS.has(n.date.era) ? window.DESCRIPTIONS.lookup(n.ta, n.authorRaw) : null;
+    if (about) html += section(about.original ? "About the original work" : "About this work", `<p class="about">${esc(about.text)}</p><p class="note">Editorial summary, not part of the Project Madurai catalogue.</p>`);
     html += section("Author, as catalogued", `<p class="verbatim" lang="ta">${n.authorRaw ? esc(n.authorRaw) : "—"}</p>${people.length ? `<div class="chips">${people.map((p) => chip(p, roleOf.get(n.id + ">" + p.id) ? `<small>${ROLE[roleOf.get(n.id + ">" + p.id)]}</small>` : "")).join("")}</div>` : ""}`);
     html += section("Genre, as catalogued", `<p class="verbatim" lang="ta">${n.genreRaw ? esc(n.genreRaw) : "—"}</p><div class="chips">${genre.map((g) => chip(g, g.type === "family" ? `<small>${esc(fam.en)}</small>` : "")).concat(tagged ? [chip(tag)] : []).join("")}</div>`);
     const era = ERA.get(n.date.era);

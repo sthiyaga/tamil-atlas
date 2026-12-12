@@ -15,10 +15,26 @@ or account: three files you can host anywhere that serves static files.
 | `index.html` | ~48 KB | The whole page: markup, CSS and the JavaScript that builds and draws the graph. |
 | `data.js` | ~448 KB | `window.ATLAS`: the catalogue data, copied from the Project Madurai page. |
 | `dates.js` | ~24 KB | `window.DATING`: the era table and the rules that give an entry an estimated date. |
+| `descriptions.js` | ~28 KB | `window.DESCRIPTIONS`: short editorial descriptions of the classical works. |
 | `README.md` | | This file. |
 
-`index.html` loads `data.js` and `dates.js` with plain `<script>` tags, so all
-three must stay in the same folder.
+`index.html` loads `data.js`, `dates.js` and `descriptions.js` with plain
+`<script>` tags, so all four files must stay in the same folder.
+
+### What's in `descriptions.js`
+
+One to three sentences in English on each classical work (entries dated before
+1800). These are editorial and not from Project Madurai; the panel says so.
+
+- Rules are `[title regex, text, optional author regex]`; the first match wins,
+  so specific rules come before general ones. Every volume of a work shares one text.
+- 272 of the 276 classical entries have a description. Four are deliberately
+  left blank: essays and criticism about a classic, a biography, and a modern
+  retelling (Bharathidasan's Manimekalai Venba). A rule with text `null` skips an entry.
+- Translations, commentaries and editions show the text under "About the
+  original work"; original texts show it under "About this work".
+- Entries from the 19th century, modern era or with an unknown date never show
+  a description, even if a title matches.
 
 ### What's in `data.js`
 
@@ -92,7 +108,7 @@ credited author. Rules:
 - **Shelf filter**: pick a shelf to highlight it. Click it again to clear it
   (same behaviour as eras).
 - **Detail panel**: click any node, or a search result, to open it. Entries
-  show author, genre, estimated date and related entries, with links back to
+  show a short description (classical works only), author, genre, estimated date and related entries, with links back to
   Project Madurai. People show everything credited to them. Close with × or Escape.
 - **Navigation**: drag to orbit, scroll to zoom.
 
@@ -152,3 +168,4 @@ Pages, S3).
 - Mobile layout with bottom sheets for the sidebar and detail panel.
 - Intro text shortened to "Project Madurai list of works, linked by author,
   genre, collection and shared volume."
+- Short descriptions of the classical works in the detail panel (`descriptions.js`).
