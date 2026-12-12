@@ -6,7 +6,7 @@
 <title>தமிழ் நூல்வெளி · An Atlas of the Project Madurai Catalogue</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Noto+Serif+Tamil:wght@400;600;700&display=swap" rel="stylesheet" />
 <style>
   :root {
     --bg: #0d1d1a;
@@ -27,7 +27,7 @@
   .panel { position: fixed; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
   #rail { top: 16px; left: 16px; width: 340px; max-height: calc(100% - 32px); display: flex; flex-direction: column; overflow: hidden; }
   .rail-head { padding: 18px 18px 12px; display: flex; flex-direction: column; gap: 4px; border-bottom: 1px solid var(--line); }
-  .rail-head h1 { margin: 0; font-family: var(--serif); font-size: 22px; font-weight: 700; line-height: 1.3; }
+  .rail-head h1 { margin: 0; font-family: var(--serif); font-size: 22px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
   .rail-head p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; text-wrap: pretty; }
   .rail-body { padding: 14px 18px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
   .label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
@@ -91,16 +91,31 @@
   .group { font-size: 11px; color: var(--muted); margin-top: 6px; letter-spacing: .08em; text-transform: uppercase; }
   .list { display: flex; flex-direction: column; gap: 1px; }
 
-  .hint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); font-size: 12px; color: var(--muted); padding: 7px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); pointer-events: none; white-space: nowrap; }
+  .canvas-tools { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; pointer-events: none; }
+  .hint { font-size: 12px; color: var(--muted); padding: 7px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); white-space: nowrap; }
+  .reset { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--palm); padding: 7px 12px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); cursor: pointer; white-space: nowrap; }
+  .reset:hover { border-color: var(--turmeric); color: var(--turmeric); }
+  .reset:focus-visible { outline: 2px solid var(--turmeric); outline-offset: 2px; }
+  .reset svg { width: 14px; height: 14px; }
   .tip { font-family: var(--sans); padding: 6px 9px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; max-width: 320px; }
   .tip b { font-family: var(--serif); font-weight: 600; font-size: 14px; color: var(--palm); }
   .tip span { font-size: 12px; color: var(--muted); }
   #loading { position: fixed; inset: 0; display: grid; place-items: center; font-family: var(--serif); color: var(--muted); }
 
-  .head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; }
+  .head-row h1 { min-width: 0; }
   .sheet-toggle { display: none; flex: none; border: 1px solid var(--line); background: rgba(234,223,194,.06); border-radius: 999px; padding: 8px 14px; font-size: 13px; cursor: pointer; color: var(--palm); }
   .sheet-toggle[aria-expanded="true"] { border-color: var(--turmeric); color: var(--turmeric); }
   .sheet-toggle:focus-visible { outline: 2px solid var(--turmeric); outline-offset: 2px; }
+  .head-tools { display: flex; align-items: center; gap: 8px; flex: none; }
+  .lang { display: flex; padding: 2px; border-radius: 999px; border: 1px solid var(--line); background: rgba(234,223,194,.06); }
+  .lang button { border: 0; background: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; cursor: pointer; color: var(--muted); }
+  .lang button[aria-pressed="true"] { background: var(--palm); color: var(--bg); font-weight: 600; }
+  .lang button:focus-visible { outline: 2px solid var(--turmeric); outline-offset: 1px; }
+  .lang .short { display: none; }
+  .gl { display: block; font-family: var(--sans); font-size: 11px; color: var(--muted); line-height: 1.35; }
+  .chip.date { font-family: var(--sans); }
+  html[lang="ta"] .label, html[lang="ta"] .kicker, html[lang="ta"] .group { letter-spacing: .02em; font-size: 12px; }
 
   @media (max-width: 760px) {
     #rail { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 62dvh; border-radius: 18px 18px 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom); }
@@ -108,7 +123,7 @@
     .sheet-toggle { display: inline-flex; }
     .rail-head { padding: 8px 14px 10px; gap: 6px; }
     .rail-head::before { content: ""; align-self: center; width: 36px; height: 4px; border-radius: 2px; background: var(--line); }
-    .rail-head h1 { font-size: 19px; }
+    .rail-head h1 { font-size: 17px; }
     .rail-head p { display: none; }
     .rail-body { padding: 10px 14px 14px; gap: 14px; }
     .search .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -127,59 +142,71 @@
     .chip { padding: 7px 12px; font-size: 14px; }
     .btn { padding: 11px 14px; font-size: 14px; }
     .hint { display: none; }
+    .canvas-tools { left: auto; right: 12px; top: calc(12px + env(safe-area-inset-top)); bottom: auto; transform: none; }
+    .reset { padding: 10px 14px; font-size: 13px; }
+    .lang button { padding: 8px 10px; font-size: 13px; }
+    .lang .long { display: none; }
+    .lang .short { display: inline; }
+    .sheet-toggle { padding: 8px 12px; }
   }
 </style>
 </head>
 <body>
-<div id="graph" role="img" aria-label="Three-dimensional network of every entry in the Project Madurai catalogue, linked to its authors, genres, collections and shared volumes. Use the index panel to browse the same content by keyboard."></div>
+<div id="graph" role="img" data-i18n-aria="graphAria"></div>
 <div id="loading">நூல்வெளி ஏற்றப்படுகிறது…</div>
 
-<aside id="rail" class="panel" aria-label="Index and controls">
+<aside id="rail" class="panel" data-i18n-aria="railAria">
   <header class="rail-head">
     <div class="head-row">
       <h1 lang="ta">தமிழ் நூல்வெளி</h1>
-      <button type="button" class="sheet-toggle" aria-expanded="false" aria-controls="rail-body">Eras &amp; shelves</button>
+      <div class="head-tools">
+        <div class="lang" role="group" aria-label="மொழி / Language">
+          <button type="button" data-lang="ta" lang="ta" aria-pressed="false"><span class="long">தமிழ்</span><span class="short">த</span></button>
+          <button type="button" data-lang="en" lang="en" aria-pressed="false"><span class="long">English</span><span class="short">EN</span></button>
+        </div>
+        <button type="button" class="sheet-toggle" aria-expanded="false" aria-controls="rail-body"></button>
+      </div>
     </div>
-    <p id="intro">Project Madurai list of works, linked by author, genre, collection and shared volume.</p>
+    <p id="intro" data-i18n="intro"></p>
   </header>
   <div class="rail-body" id="rail-body">
     <div class="search">
-      <label class="label" for="q">Search titles, people, genres, PM no.</label>
-      <input id="q" type="search" autocomplete="off" placeholder="திருக்குறள், kambar, அந்தாதி, 425…" aria-controls="results" />
+      <label class="label" for="q" data-i18n="searchLabel"></label>
+      <input id="q" type="search" autocomplete="off" data-i18n-placeholder="placeholder" aria-controls="results" />
       <div id="results" role="list"></div>
     </div>
 
     <div class="section">
-      <span class="label" id="lens-label">Layout</span>
+      <span class="label" id="lens-label" data-i18n="layout"></span>
       <div class="seg" role="group" aria-labelledby="lens-label">
-      <button type="button" data-lens="spiral" aria-pressed="true">Catalogue</button>
-        <button type="button" data-lens="timeline" aria-pressed="false">Timeline</button>
-        <button type="button" data-lens="free" aria-pressed="false">Constellation</button>
+        <button type="button" data-lens="spiral" aria-pressed="true" data-i18n="lensSpiral"></button>
+        <button type="button" data-lens="timeline" aria-pressed="false" data-i18n="lensTimeline"></button>
+        <button type="button" data-lens="free" aria-pressed="false" data-i18n="lensFree"></button>
       </div>
     </div>
 
     <div class="section more" id="era-section">
       <div class="label-row">
-        <span class="label" id="eras-label">1 · Estimated era</span>
-        <button class="link-btn" type="button" data-era-clear hidden>All eras</button>
+        <span class="label" id="eras-label" data-i18n="eras"></span>
+        <button class="link-btn" type="button" data-era-clear hidden data-i18n="allEras"></button>
       </div>
       <div class="fams" id="eras" role="group" aria-labelledby="eras-label"></div>
-      <p class="note">Pick an era to narrow the shelves below. Dates are scholarly estimates or a credited author's documented lifetime; the catalogue itself gives none. Anything disputed or undocumented stays under “Date unknown”.</p>
+      <p class="note" data-i18n="eraNote"></p>
     </div>
 
     <div class="section more">
-      <span class="label" id="fams-label">2 · Shelves, by the catalogue’s genre field</span>
+      <span class="label" id="fams-label"></span>
       <div class="fams" id="fams"></div>
     </div>
 
-    <div class="legend more" aria-label="Legend">
-      <span><i class="shape" style="background:var(--turmeric)"></i>Entry (shelf colour)</span>
-      <span><i class="shape" style="background:var(--patina)"></i>Person</span>
-      <span><i class="shape" style="background:var(--palm)"></i>Genre / collection</span>
+    <div class="legend more" data-i18n-aria="legend">
+      <span><i class="shape" style="background:var(--turmeric)"></i><span data-i18n="legendEntry"></span></span>
+      <span><i class="shape" style="background:var(--patina)"></i><span data-i18n="legendPerson"></span></span>
+      <span><i class="shape" style="background:var(--palm)"></i><span data-i18n="legendGenre"></span></span>
     </div>
 
     <details id="browse" class="more">
-      <summary class="label">Browse the index</summary>
+      <summary class="label" data-i18n="browse"></summary>
       <div class="tabs" role="tablist" id="tabs"></div>
       <div class="list" id="browse-list" role="tabpanel"></div>
     </details>
@@ -188,8 +215,11 @@
   </div>
 </aside>
 
-<section id="detail" class="panel" aria-live="polite" aria-label="Details"></section>
-<div class="hint">Drag to orbit · scroll to zoom · click any star</div>
+<section id="detail" class="panel" aria-live="polite" data-i18n-aria="detailAria"></section>
+<div class="canvas-tools">
+  <span class="hint" id="hint"></span>
+  <button type="button" class="reset" id="reset-view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span data-i18n="reset"></span></button>
+</div>
 
 <script src="./data.js"></script>
 <script src="./dates.js"></script>
@@ -205,7 +235,80 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fileUrl = (h) => (/^https?:/.test(h) ? h : PM + (h.startsWith("/") ? "" : "/") + h);
 const fileName = (h) => h.split("/").pop();
-const ROLE = { compiler: "compiler", translator: "translator", commentary: "commentary", editor: "editor" };
+
+// ---------- interface language ----------
+// Catalogue data (titles, author lines, genres) is always shown as given, in Tamil. Everything else follows the switch.
+const STR = {
+  en: {
+    graphAria: "Three-dimensional network of every entry in the Project Madurai catalogue, linked to its authors, genres, collections and shared volumes. Use the index panel to browse the same content by keyboard.",
+    railAria: "Index and controls", detailAria: "Details", legend: "Legend",
+    intro: "Project Madurai list of works, linked by author, genre, collection and shared volume.",
+    searchLabel: "Search titles, people, genres, PM no.", placeholder: "திருக்குறள், kambar, அந்தாதி, 425…",
+    layout: "Layout", lensSpiral: "Catalogue", lensTimeline: "Timeline", lensFree: "Constellation",
+    eras: "1 · Estimated era", allEras: "All eras",
+    eraNote: "Pick an era to narrow the shelves below. Dates are scholarly estimates or a credited author's documented lifetime; the catalogue itself gives none. Anything disputed or undocumented stays under “Date unknown”.",
+    shelves: "2 · Shelves, by the catalogue’s genre field", shelvesIn: (e) => `2 · Shelves in ${e.en}`,
+    legendEntry: "Entry (shelf colour)", legendPerson: "Person", legendGenre: "Genre / collection",
+    browse: "Browse the index", hint: "Drag to orbit · scroll to zoom · click any star", hintGrid: "Drag to pan · scroll to zoom · click an entry to see its author’s other works",
+    sheetOpen: "Eras & shelves", sheetClose: "Hide filters", reset: "Reset view",
+    tabs: { family: "Shelves", sub: "Genres", collection: "Collections", person: "People", work: "All entries" },
+    types: { work: "Entry", person: "Person", family: "Shelf", sub: "Genre", collection: "Collection", volume: "Shared volume", tag: "Tag" },
+    roles: { compiler: "compiler", translator: "translator", commentary: "commentary", editor: "editor" },
+    entries: (c) => `${c} ${c === 1 ? "entry" : "entries"}`,
+    kicker: (type, c, total) => `${type} · ${c} ${c === 1 ? "entry" : "entries"}${total != null ? ` of ${total}` : ""}`,
+    credited: (roles) => `Credited on ${roles.map(([r, c]) => `${c} ${r || "as author"}`).join(" · ")}.`,
+    close: "Close details", entryKicker: (no) => `Entry · PM ${no}`,
+    about: "About this work", aboutOriginal: "About the original work", editorial: "Editorial summary, not part of the Project Madurai catalogue.",
+    author: "Author, as catalogued", genre: "Genre, as catalogued", date: "Estimated date",
+    collection: "Collection (from the title)", related: "Related entry (title match)", alsoUnder: (no) => `Also under PM ${no}`,
+    read: "Read on Project Madurai", unicode: "Unicode", noFile: "No file is linked for this entry in the catalogue.",
+    eraPill: (e) => `Era: <b lang="ta">${esc(e.ta)}</b> · ${esc(e.en)}`,
+    genresOnShelf: "Genres on this shelf", shelf: "Shelf", peopleCredited: "People credited", files: "Files", entriesLabel: "Entries",
+    noEra: "No entries in this era.", noMatch: "No matches in the catalogue.",
+    unknownSpan: "Disputed or undocumented",
+    source: (url, updated) => `Source: <a href="${url}" target="_blank" rel="noopener">Project Madurai list of works</a>${updated ? `, updated ${esc(updated)}` : ""}. Titles, author lines, genres and file links are copied as given. Shelves, genres, collections and credit roles are derived only from those words. Romanisation is automatic.`,
+  },
+  ta: {
+    graphAria: "மதுரைத் திட்டப் பட்டியலில் உள்ள ஒவ்வொரு நூலையும் அதன் ஆசிரியர்கள், வகைகள், தொகுப்புகள், பகிர்ந்த தொகுதிகளுடன் இணைக்கும் முப்பரிமாண வலை. இதே உள்ளடக்கத்தை விசைப்பலகையால் உலாவ அட்டவணைப் பலகையைப் பயன்படுத்துக.",
+    railAria: "அட்டவணையும் கட்டுப்பாடுகளும்", detailAria: "விவரங்கள்", legend: "குறியீட்டு விளக்கம்",
+    intro: "மதுரைத் திட்ட நூற்பட்டியல்: ஆசிரியர், வகை, தொகுப்பு, பகிர்ந்த தொகுதி வழியாக இணைக்கப்பட்டது.",
+    searchLabel: "தலைப்பு, நபர், வகை, PM எண் தேடுக", placeholder: "திருக்குறள், கம்பர், அந்தாதி, 425…",
+    layout: "அமைப்பு", lensSpiral: "பட்டியல்", lensTimeline: "காலவரிசை", lensFree: "விண்மீன்கள்",
+    eras: "1 · மதிப்பிடப்பட்ட காலம்", allEras: "எல்லாக் காலமும்",
+    eraNote: "ஒரு காலத்தைத் தேர்ந்தெடுத்தால் கீழே உள்ள அடுக்குகள் அக்காலத்துக்குச் சுருங்கும். காலங்கள் அறிஞர்களின் மதிப்பீடுகள், அல்லது குறிப்பிடப்பட்ட ஆசிரியரின் ஆவணப்படுத்தப்பட்ட வாழ்நாள்; பட்டியலில் காலம் தரப்படவில்லை. சர்ச்சைக்குரியவையும் ஆவணமற்றவையும் „காலம் அறியப்படாதவை” என்பதன் கீழ் உள்ளன.",
+    shelves: "2 · அடுக்குகள் (பட்டியலின் வகைப் புலத்தின்படி)", shelvesIn: (e) => `2 · அடுக்குகள் · ${e.ta}`,
+    legendEntry: "நூல் (அடுக்கின் நிறம்)", legendPerson: "நபர்", legendGenre: "வகை / தொகுப்பு",
+    browse: "அட்டவணையில் உலாவுக", hint: "இழுத்துச் சுழற்றுக · உருட்டிப் பெரிதாக்குக · எந்த விண்மீனையும் தொடுக", hintGrid: "இழுத்து நகர்த்துக · உருட்டிப் பெரிதாக்குக · ஒரு நூலைத் தொட்டால் அதன் ஆசிரியரின் பிற நூல்கள் ஒளிரும்",
+    sheetOpen: "காலம் · அடுக்கு", sheetClose: "மறைக்க", reset: "தொடக்கக் காட்சி",
+    tabs: { family: "அடுக்குகள்", sub: "வகைகள்", collection: "தொகுப்புகள்", person: "நபர்கள்", work: "எல்லா நூல்களும்" },
+    types: { work: "நூல்", person: "நபர்", family: "அடுக்கு", sub: "வகை", collection: "தொகுப்பு", volume: "பகிர்ந்த தொகுதி", tag: "குறிச்சொல்" },
+    roles: { compiler: "தொகுப்பாசிரியர்", translator: "மொழிபெயர்ப்பாளர்", commentary: "உரையாசிரியர்", editor: "பதிப்பாசிரியர்" },
+    entries: (c) => `${c} நூல்${c === 1 ? "" : "கள்"}`,
+    kicker: (type, c, total) => `${type} · ${c} நூல்${c === 1 ? "" : "கள்"}${total != null ? ` (மொத்தம் ${total})` : ""}`,
+    credited: (roles) => `பங்களிப்பு: ${roles.map(([r, c]) => `${r ? { compiler: "தொகுப்பாசிரியராக", translator: "மொழிபெயர்ப்பாளராக", commentary: "உரையாசிரியராக", editor: "பதிப்பாசிரியராக" }[r] : "ஆசிரியராக"} ${c} நூல்${c === 1 ? "இல்" : "களில்"}`).join(" · ")}.`,
+    close: "விவரங்களை மூடுக", entryKicker: (no) => `நூல் · PM ${no}`,
+    about: "இந்நூலைப் பற்றி", aboutOriginal: "மூலநூலைப் பற்றி", editorial: "தொகுப்பாளர் எழுதிய சுருக்கம்; மதுரைத் திட்டப் பட்டியலின் பகுதி அல்ல.",
+    author: "ஆசிரியர் (பட்டியலில் உள்ளபடி)", genre: "வகை (பட்டியலில் உள்ளபடி)", date: "மதிப்பிடப்பட்ட காலம்",
+    collection: "தொகுப்பு (தலைப்பிலிருந்து)", related: "தொடர்புடைய நூல் (தலைப்பு ஒப்புமை)", alsoUnder: (no) => `PM ${no} இல் உள்ள பிற நூல்கள்`,
+    read: "மதுரைத் திட்டத்தில் படிக்க", unicode: "யூனிகோடு", noFile: "பட்டியலில் இந்நூலுக்குக் கோப்பு இணைப்பு இல்லை.",
+    eraPill: (e) => `காலம்: <b lang="ta">${esc(e.ta)}</b>`,
+    genresOnShelf: "இந்த அடுக்கில் உள்ள வகைகள்", shelf: "அடுக்கு", peopleCredited: "குறிப்பிடப்பட்ட நபர்கள்", files: "கோப்புகள்", entriesLabel: "நூல்கள்",
+    noEra: "இந்தக் காலத்தில் நூல்கள் இல்லை.", noMatch: "பட்டியலில் பொருத்தம் இல்லை.",
+    unknownSpan: "சர்ச்சைக்குரியவை அல்லது ஆவணமற்றவை",
+    dateNoteTag: "குறிப்பு ஆங்கிலத்தில் மட்டும்:",
+    source: (url, updated) => `மூலம்: <a href="${url}" target="_blank" rel="noopener">மதுரைத் திட்ட நூற்பட்டியல்</a>${updated ? `, புதுப்பிக்கப்பட்டது ${esc(taDate(updated))}` : ""}. தலைப்புகள், ஆசிரியர் வரிகள், வகைகள், கோப்பு இணைப்புகள் பட்டியலில் உள்ளபடியே எடுக்கப்பட்டவை. அடுக்குகள், வகைகள், தொகுப்புகள், பங்களிப்புப் பங்குகள் அச்சொற்களிலிருந்து மட்டுமே பெறப்பட்டவை.`,
+  },
+};
+const TA_MONTHS = { January: "ஜனவரி", February: "பிப்ரவரி", March: "மார்ச்", April: "ஏப்ரல்", May: "மே", June: "ஜூன்", July: "ஜூலை", August: "ஆகஸ்ட்", September: "செப்டம்பர்", October: "அக்டோபர்", November: "நவம்பர்", December: "டிசம்பர்" };
+const taDate = (s) => String(s).replace(/[A-Z][a-z]+/g, (m) => TA_MONTHS[m] || m);
+let lang = (() => {
+  const p = new URLSearchParams(location.search).get("lang");
+  if (p === "ta" || p === "en") return p;
+  try { const s = sessionStorage.getItem("atlas-lang"); if (s === "ta" || s === "en") return s; } catch {}
+  return /^ta\b/i.test(navigator.language || "") ? "ta" : "en";
+})();
+const S = () => STR[lang];
+const ta = () => lang === "ta";
 
 // ---------- automatic romanisation (ISO 15919) ----------
 const TV = { "அ": "a", "ஆ": "ā", "இ": "i", "ஈ": "ī", "உ": "u", "ஊ": "ū", "எ": "e", "ஏ": "ē", "ஐ": "ai", "ஒ": "o", "ஓ": "ō", "ஔ": "au", "ஃ": "ḵ" };
@@ -305,24 +408,27 @@ nodes.forEach((n) => {
   n.key = looseKey((hasTamil(base) ? roman(base) : "") + " " + base);
 });
 
-const TYPE_LABEL = { work: "Entry", person: "Person", family: "Shelf", sub: "Genre", collection: "Collection", volume: "Shared volume", tag: "Tag" };
-const subtitle = (n) => n.type === "work" ? `PM ${n.no} · ${FAM.get(n.fam).en}` : n.type === "family" ? n.en : `${TYPE_LABEL[n.type]} · ${n.count}`;
+const typeLabel = (t) => S().types[t];
+const famName = (id) => (ta() ? FAM.get(id).ta : FAM.get(id).en);
+const subtitle = (n) => n.type === "work" ? `PM ${n.no} · ${famName(n.fam)}` : n.type === "family" ? (ta() ? S().entries(n.count) : n.en) : `${typeLabel(n.type)} · ${n.count}`;
 
 let selected = null;
+let shelf = null;
 const hl = new Set();
 let eraFilter = null;
 const inEra = (w) => !eraFilter || w.date.era === eraFilter;
 const isHL = (n) => !(selected || eraFilter) || hl.has(n.id);
 
 await Promise.race([
-  Promise.all([document.fonts.load('600 32px "Noto Serif Tamil"', "தமிழ்"), document.fonts.load('400 32px "Noto Serif Tamil"', "தமிழ்")]),
+  Promise.all([document.fonts.load('600 32px "Noto Serif Tamil"', "தமிழ்"), document.fonts.load('400 32px "Noto Serif Tamil"', "தமிழ்"), document.fonts.load('500 32px "Geist"', "Aa1"), document.fonts.load('600 32px "Geist"', "Aa1")]),
   new Promise((r) => setTimeout(r, 2500))
 ]).catch(() => {});
 
 const labelled = (n) => n.type === "family" || n.type === "sub" || n.type === "collection" || n.type === "tag" || (n.type === "person" && n.count >= 4);
-const makeLabel = (text, size, color, weight = "600") => {
+const SANS = '"Geist", "Noto Serif Tamil", system-ui, sans-serif';
+const makeLabel = (text, size, color, weight = "600", face = '"Noto Serif Tamil", Georgia, serif') => {
   const s = new SpriteText(text, size, color);
-  s.fontFace = '"Noto Serif Tamil", Georgia, serif';
+  s.fontFace = face;
   s.fontWeight = weight;
   s.padding = 1;
   s.material.depthWrite = false;
@@ -337,8 +443,13 @@ const graph = new ForceGraph3D(el, { controlType: "orbit" })
   .nodeRelSize(3)
   .nodeResolution(10)
   .nodeOpacity(0.95)
-  .nodeVal((n) => n.val)
-  .nodeColor((n) => (isHL(n) ? n.color : "#1f3a34"))
+  .nodeVal((n) => (lens === "timeline" && n.type === "work" ? (isUndated(n) ? 0.4 : 1) : n.val))
+  .nodeColor((n) => {
+    if (!isHL(n)) return "#1f3a34";
+    return lens === "timeline" && isUndated(n) && !(selected || eraFilter) ? "#55625e" : n.color;
+  })
+  .nodeVisibility((n) => lens !== "timeline" || n.type === "work")
+  .linkVisibility(() => lens !== "timeline")
   .nodeLabel((n) => `<div class="tip"><b lang="ta">${esc(n.ta)}</b><span>${esc(subtitle(n))}</span></div>`)
   .nodeThreeObjectExtend(true)
   .nodeThreeObject((n) => {
@@ -385,10 +496,8 @@ const marks = new THREE.Group();
 });
 graph.scene().add(marks);
 
-// timeline: one equal-width band per era (the scale is piecewise, not linear in years), undated entries last
+// timeline: a flat grid, eras left to right and shelves top to bottom; undated entries sit in a grey strip on the right
 const ERAS = window.DATING.ERAS;
-const BAND = 150, STEP = 172;
-const bandLeft = (k) => (k - (ERAS.length - 1) / 2) * STEP - BAND / 2;
 const hash = (i, s) => { const x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); };
 // one blue hue, palest for the oldest era, deepening toward today
 const eraRamp = ["#cfe0f5", "#7fa9df", "#4672c4"].map((c) => new THREE.Color(c));
@@ -400,40 +509,162 @@ ERAS.forEach((e, k) => {
 });
 const ERA = new Map(ERAS.map((e) => [e.id, e]));
 const fmtYear = (y) => (y < 0 ? `${-y} BCE` : `${y}`);
+function eraSpan(e) {
+  if (e.id === "unknown") return "";
+  if (e.to === 2026) return ta() ? "1900 – இன்று" : "1900 – today";
+  if (ta()) return e.from < 0 ? `கி.மு. ${-e.from} – கி.பி. ${e.to}` : `கி.பி. ${e.from} – ${e.to}`;
+  return `${fmtYear(e.from)} – ${fmtYear(e.to)}`;
+}
+function haloText(f, n) {
+  return ta() ? S().entries(n.count) : `${f.en} · ${n.count}`;
+}
 function fmtRange(d) {
+  if (ta()) {
+    if (d.era === "unknown") return "காலம் அறியப்படவில்லை";
+    if (d.to === 2026) return `${d.from} – இன்று`;
+    if (d.from === d.to) return `கி.பி. ${d.from}`;
+    if (d.from < 0 && d.to > 0) return `ஏறத்தாழ கி.மு. ${-d.from} – கி.பி. ${d.to}`;
+    if (d.to < 0) return `ஏறத்தாழ கி.மு. ${-d.from} – ${-d.to}`;
+    return `ஏறத்தாழ கி.பி. ${d.from} – ${d.to}`;
+  }
   if (d.era === "unknown") return "Date unknown";
   if (d.to === 2026) return `${d.from} – present`;
   if (d.from === d.to) return `${d.from} CE`;
   if (d.from < 0 && d.to > 0) return `c. ${fmtYear(d.from)} – ${d.to} CE`;
   return `c. ${fmtYear(d.from)} – ${fmtYear(d.to)}${d.to > 0 ? " CE" : ""}`;
 }
-function timelinePos(n) {
-  const e = ERA.get(n.date.era);
-  const left = bandLeft(e.k);
-  let f;
-  if (e.id === "unknown") f = hash(n.i, 1);
-  else f = Math.min(1, Math.max(0, ((n.date.from + n.date.to) / 2 - e.from) / (e.to - e.from)));
-  return { x: left + 6 + f * (BAND - 12), y: n.sy * 0.62 + (hash(n.i, 2) - 0.5) * 14, z: (hash(n.i, 3) - 0.5) * 180 };
-}
 const eraCount = new Map();
 nodes.forEach((n) => n.type === "work" && eraCount.set(n.date.era, (eraCount.get(n.date.era) || 0) + 1));
+
+const COL = 96, GAP = 10, SP = 7, SP_U = 4.6, STRIP = 120, ROW_PAD = 24, ROW_MIN = 48;
+const datedEras = ERAS.filter((e) => e.id !== "unknown");
+datedEras.forEach((e, c) => (e.col = c));
+const colLeft0 = (e) => (e.id === "unknown" ? datedEras.length * (COL + GAP) + GAP : e.col * (COL + GAP));
+const colW = (e) => (e.id === "unknown" ? STRIP : COL);
+const GRID_W = colLeft0(ERA.get("unknown")) + STRIP;
+const X0 = -GRID_W / 2;
+const colLeft = (e) => X0 + colLeft0(e);
+const colCx = (e) => colLeft(e) + colW(e) / 2;
+
+const midYear = (w) => (w.date.from + w.date.to) / 2;
+const cellOf = new Map();
+nodes.forEach((n) => {
+  if (n.type !== "work") return;
+  const k = n.fam + "|" + n.date.era;
+  if (!cellOf.has(k)) cellOf.set(k, []);
+  cellOf.get(k).push(n);
+});
+function cellShape(e, list) {
+  const n = list.length, sp = e.id === "unknown" ? SP_U : SP;
+  const maxCols = Math.max(1, Math.floor((colW(e) - 10) / sp));
+  const cols = Math.min(maxCols, Math.max(1, Math.ceil(Math.sqrt(n * 3))));
+  const rows = Math.ceil(n / cols);
+  return { sp, cols, rows, h: (rows - 1) * sp };
+}
+// top row first, matching the shelf list in the rail
+const rowFams = [...A.families].reverse().map(([id]) => id);
+const rowsLayout = [];
+let yCursor = 0;
+rowFams.forEach((fam) => {
+  const shapes = ERAS.map((e) => {
+    const list = cellOf.get(fam + "|" + e.id) || [];
+    return [e, list, list.length ? cellShape(e, list) : null];
+  });
+  const h = Math.max(ROW_MIN, ...shapes.map(([, , s]) => (s ? s.h + ROW_PAD : 0)));
+  rowsLayout.push({ fam, top: yCursor, h, shapes });
+  yCursor -= h;
+});
+const GRID_H = -yCursor;
+const Y0 = GRID_H / 2;
+rowsLayout.forEach((r) => {
+  r.top += Y0;
+  r.cy = r.top - r.h / 2;
+  r.shapes.forEach(([e, list, s]) => {
+    if (!s) return;
+    list.sort((a, b) => (e.id === "unknown" ? 0 : midYear(a) - midYear(b)) || a.rank - b.rank);
+    list.forEach((w, j) => {
+      const row = Math.floor(j / s.cols), col = j % s.cols;
+      const inRow = row === s.rows - 1 ? list.length - row * s.cols : s.cols;
+      w.tl = { x: colCx(e) + (col - (inRow - 1) / 2) * s.sp, y: r.cy + s.h / 2 - row * s.sp, z: 0 };
+    });
+  });
+});
+const rowOf = new Map(rowsLayout.map((r) => [r.fam, r]));
+const timelinePos = (n) => n.tl;
+const isUndated = (n) => n.type === "work" && n.date.era === "unknown";
+// world-space boxes the camera frames: [left, right, bottom, top]
+const rowNames = new Map(rowFams.map((id) => [id, makeLabel(FAM.get(id).ta, 11, FAM.get(id).color, "700")]));
+const SUB = "#c3cdc7";
+const rowGlossOf = new Map(rowFams.map((id) => [id, makeLabel(FAM.get(id).en, 11, SUB, "500", SANS)]));
+const LABEL_W = 24 + Math.max(...[...rowNames.values(), ...rowGlossOf.values()].map((s) => s.scale.x));
+const HEAD = 104;
+const GRID_BOX = [X0 - LABEL_W, X0 + GRID_W + 30, -Y0 - 10, Y0 + HEAD];
+const colBox = (e) => [colLeft(e) - 8, colLeft(e) + colW(e) + 8, -Y0 - 10, Y0 + HEAD];
+const rowBox = (r) => [X0 - LABEL_W, X0 + GRID_W + 24, r.top - r.h - 20, r.top + 20];
+
 const bands = new THREE.Group();
-const bandH = A.families.length * 58 * 0.62 + 60;
+const bandSubs = [], haloSubs = [], rowGlosses = [];
+const flat = (w, h, color, opacity) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false }));
+const rightAlign = (s, x) => (s.position.x = x - s.scale.x / 2);
+const leftAlign = (s, x) => (s.position.x = x + s.scale.x / 2);
 ERAS.forEach((e) => {
-  const cx = bandLeft(e.k) + BAND / 2;
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(BAND, bandH), new THREE.MeshBasicMaterial({ color: e.color, transparent: true, opacity: e.id === "unknown" ? 0.035 : 0.05, side: THREE.DoubleSide, depthWrite: false }));
-  plane.position.set(cx, 0, -100);
-  const edge = new THREE.Mesh(new THREE.PlaneGeometry(BAND, 1.4), new THREE.MeshBasicMaterial({ color: e.color, transparent: true, opacity: 0.6, side: THREE.DoubleSide }));
-  edge.position.set(cx, -bandH / 2, -100);
-  const title = makeLabel(e.ta, 6.5, e.color, "700");
-  title.position.set(cx, bandH / 2 + 26, -100);
-  const span = e.id === "unknown" ? "Disputed or undocumented" : e.to === 2026 ? "1900 – today" : `${fmtYear(e.from)} – ${fmtYear(e.to)}${e.to > 0 ? " CE" : ""}`;
-  const sub = makeLabel(`${e.en} · ${span} · ${eraCount.get(e.id) || 0}`, 3.6, e.color, "400");
-  sub.material.opacity = 0.85;
-  sub.position.set(cx, bandH / 2 + 13, -100);
-  bands.add(plane, edge, title, sub);
+  const cx = colCx(e);
+  const plane = flat(colW(e), GRID_H, e.color, e.id === "unknown" ? 0.035 : 0.055);
+  plane.position.set(cx, 0, -2);
+  const edge = flat(colW(e), 1.2, e.color, 0.7);
+  edge.position.set(cx, -Y0, -1);
+  let title = makeLabel(e.ta, 11, e.color, "700");
+  const cut = e.ta.lastIndexOf(" ");
+  if (title.scale.x > colW(e) - 4 && cut > 0) {
+    const second = makeLabel(e.ta.slice(cut + 1), 11, e.color, "700");
+    second.position.set(cx, Y0 + 70, 0);
+    bands.add(second);
+    title = makeLabel(e.ta.slice(0, cut), 11, e.color, "700");
+    title.position.set(cx, Y0 + 84, 0);
+  } else title.position.set(cx, Y0 + 76, 0);
+  const gloss = makeLabel(e.en, 11, SUB, "500", SANS);
+  gloss.position.set(cx, Y0 + 47, 0);
+  rowGlosses.push(gloss);
+  const sub = makeLabel(bandText(e), 9.5, SUB, "400", SANS);
+  sub.material.opacity = 0.9;
+  sub.position.set(cx, Y0 + 26, 0);
+  bandSubs.push([sub, e]);
+  bands.add(plane, edge, title, gloss, sub);
+});
+rowsLayout.forEach((r, i) => {
+  const f = FAM.get(r.fam);
+  if (i % 2 === 0) {
+    const stripe = flat(GRID_W, r.h, "#eadfc2", 0.018);
+    stripe.position.set(X0 + GRID_W / 2, r.cy, -3);
+    bands.add(stripe);
+  }
+  const rule = flat(GRID_W + LABEL_W - 10, 0.5, "#eadfc2", 0.08);
+  rule.position.set(X0 + (GRID_W - LABEL_W + 10) / 2, r.top - r.h, -1);
+  const name = rowNames.get(r.fam);
+  name.position.y = r.cy + 7;
+  rightAlign(name, X0 - 12);
+  const gloss = rowGlossOf.get(r.fam);
+  gloss.position.y = r.cy - 11;
+  rightAlign(gloss, X0 - 12);
+  rowGlosses.push(gloss);
+  bands.add(rule, name, gloss);
+  const undated = (cellOf.get(r.fam + "|unknown") || []).length;
+  if (undated) {
+    const c = makeLabel(String(undated), 12, SUB, "600", SANS);
+    c.position.y = r.cy;
+    leftAlign(c, X0 + GRID_W + 6);
+    bands.add(c);
+  }
 });
 graph.scene().add(bands);
+function syncRowGlosses() {
+  rowGlosses.forEach((g) => (g.visible = !ta()));
+}
+function bandText(e) {
+  const c = eraCount.get(e.id) || 0;
+  if (e.id === "unknown") return S().entries(c);
+  return `${ta() ? eraSpan(e) : e.to === 2026 ? "1900 – today" : `${fmtYear(e.from)} – ${fmtYear(e.to)}`} · ${c}`;
+}
 
 // free: each shelf pinned to its own point on a sphere, entries gather around it
 const famNodes = nodes.filter((n) => n.type === "family");
@@ -453,9 +684,10 @@ famNodes.forEach((n, i) => {
   const f = FAM.get(n.fam);
   const title = makeLabel(f.ta, 22, color, "700");
   title.position.set(p.x, p.y + 118, p.z);
-  const sub = makeLabel(`${f.en} · ${n.count}`, 9, color, "400");
+  const sub = makeLabel(haloText(f, n), 9, color, "400");
   sub.material.opacity = 0.85;
   sub.position.set(p.x, p.y + 94, p.z);
+  haloSubs.push([sub, f, n]);
   halos.add(glow, ring, title, sub);
 });
 graph.scene().add(halos);
@@ -479,6 +711,7 @@ graph.d3Force("shelf", (alpha) => {
   }
 });
 
+let ready = false;
 let lens = "spiral";
 function setLens(next) {
   lens = next;
@@ -491,12 +724,27 @@ function setLens(next) {
   const free = lens === "free";
   graph.d3Force("link").strength((l) => (l.kind === "genre" ? (free ? 0.7 : 0.25) : l.kind === "tag" ? 0.02 : l.kind === "parent" ? (free ? 0.9 : 0.4) : l.kind === "credit" && free ? 0.15 : 0.5));
   graph.d3Force("charge").strength((n) => (n.type === "work" ? (free ? -8 : -14) : n.type === "family" ? -160 : free ? -25 : -40));
+  const grid = lens === "timeline";
   marks.visible = lens === "spiral";
-  bands.visible = lens === "timeline";
+  bands.visible = grid;
   halos.visible = free;
-  if ((lens === "timeline" || free) && !selected && !eraFilter) fly(free ? { x: -150, y: 260, z: 1450 } : { x: 0, y: 120, z: 1180 }, { x: free ? -150 : 0, y: 0, z: 0 });
+  // the grid is a flat chart: dragging pans instead of orbiting
+  const c = graph.controls();
+  c.enableRotate = !grid;
+  c.screenSpacePanning = true;
+  c.mouseButtons.LEFT = grid ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+  c.touches.ONE = grid ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+  if (ready) { computeHL(); refresh(); }
+  graph.nodeVal(graph.nodeVal()).nodeVisibility(graph.nodeVisibility()).linkVisibility(graph.linkVisibility());
+  if (grid && !(selected && selected.type === "work")) flyBox(eraFilter ? colBox(ERA.get(eraFilter)) : selected?.type === "family" ? rowBox(rowOf.get(selected.fam)) : GRID_BOX);
+  else if (free && !selected && !eraFilter) fly({ x: -150, y: 260, z: 1450 }, { x: -150, y: 0, z: 0 });
+  else if (grid) flyToNode(selected);
+  syncHint();
   document.querySelectorAll("[data-lens]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lens === lens)));
   graph.d3ReheatSimulation();
+}
+function syncHint() {
+  document.getElementById("hint").textContent = lens === "timeline" ? S().hintGrid : S().hint;
 }
 document.querySelectorAll("[data-lens]").forEach((b) => b.addEventListener("click", () => setLens(b.dataset.lens)));
 setLens("spiral");
@@ -515,7 +763,40 @@ function setDynamicLabels(list) {
 })();
 
 const fly = (pos, lookAt) => graph.cameraPosition(pos, lookAt, reduceMotion ? 0 : 1300);
+// frame a world-space box face-on inside the part of the screen the rail doesn't cover
+function flyBox([x0, x1, y0, y1]) {
+  const tan = Math.tan((graph.camera().fov * Math.PI) / 360);
+  const W = innerWidth, H = innerHeight;
+  const r = document.getElementById("rail").getBoundingClientRect();
+  const side = r.height > H * 0.6 && r.right < W * 0.6;
+  const det = document.getElementById("detail");
+  const dr = det && getComputedStyle(det).display !== "none" ? det.getBoundingClientRect() : null;
+  const left = side ? r.right + 16 : 16, right = dr && dr.width && dr.left > W * 0.5 ? dr.left - 16 : W - 16;
+  const top = 56, bottom = side ? H - 64 : Math.min(H - 64, r.top - 12);
+  const aw = Math.max(120, right - left), ah = Math.max(120, bottom - top);
+  const dH = ((y1 - y0) / (2 * tan)) * (H / ah), dW = ((x1 - x0) / (2 * tan * (W / H))) * (W / aw);
+  // on a narrow screen a wide box would shrink to a thumbnail: fit its height, pin its left edge, and let the user pan
+  const narrow = aw < 640 && dW > dH * 1.3;
+  const d = narrow ? dH : Math.max(dH, dW);
+  const visW = 2 * d * tan * (W / H), visH = 2 * d * tan;
+  const cx = narrow ? x0 + visW / 2 - (left / W) * visW : (x0 + x1) / 2 - (((left + right) / 2 - W / 2) / W) * visW;
+  const cy = (y0 + y1) / 2 + (((top + bottom) / 2 - H / 2) / H) * visH;
+  fly({ x: cx, y: cy, z: d }, { x: cx, y: cy, z: 0 });
+}
 function flyToNode(n) {
+  if (lens === "timeline") {
+    if (n.type === "work") {
+    // frame the entry with its author's other entries, never closer than a few cells so the labels stay legible
+    const pts = [n, ...nodes.filter((m) => m.type === "work" && m !== n && hl.has(m.id))];
+    let x0 = Math.min(...pts.map((p) => p.x)), x1 = Math.max(...pts.map((p) => p.x));
+    let y0 = Math.min(...pts.map((p) => p.y)), y1 = Math.max(...pts.map((p) => p.y));
+    const MIN_W = 460, MIN_H = 280;
+    if (x1 - x0 < MIN_W) { const c = (x0 + x1) / 2; x0 = c - MIN_W / 2; x1 = c + MIN_W / 2; }
+    if (y1 - y0 < MIN_H) { const c = (y0 + y1) / 2; y0 = c - MIN_H / 2; y1 = c + MIN_H / 2; }
+    return flyBox([x0 - 30, x1 + 30, y0 - 30, y1 + 30]);
+  }
+    return flyBox(n.type === "family" ? rowBox(rowOf.get(n.fam)) : GRID_BOX);
+  }
   const d = n.type === "work" ? 170 : n.type === "family" ? 520 : 300;
   const x = n.x || 1, z = n.z || 1, r = Math.hypot(x, z);
   fly({ x: (x / r) * (r + d), y: (n.y || 0) + d * 0.3, z: (z / r) * (r + d) }, { x: n.x, y: n.y, z: n.z });
@@ -534,6 +815,9 @@ function computeHL() {
     hl.add(n.id);
     adj.get(n.id).forEach((x) => hl.add(x));
     if (n.type === "family") worksUnder(n).forEach((w) => hl.add(w.id));
+    // people are hidden on the grid, so a work lights up the rest of its author's works directly
+    if (lens === "timeline" && n.type === "work") neighbours(n, "person").forEach((p) => neighbours(p, "work").forEach((w) => hl.add(w.id)));
+    if (shelf && shelf !== n) { hl.add(shelf.id); worksUnder(shelf).forEach((w) => hl.add(w.id)); }
     if (eraFilter) for (const id of [...hl]) { const m = byId.get(id); if (m && m.type === "work" && m !== n && !inEra(m)) hl.delete(id); }
   } else if (eraFilter) {
     nodes.forEach((m) => m.type === "work" && inEra(m) && hl.add(m.id));
@@ -542,10 +826,14 @@ function computeHL() {
 
 function select(n, { flyTo = true } = {}) {
   selected = n || null;
+  if (!n) shelf = null;
+  else if (n.type === "family") shelf = n;
+  else if (!(n.type === "work" && shelf && shelf.id === "f:" + n.fam)) shelf = null;
   computeHL();
-  if (n && flyTo) flyToNode(n);
   refresh();
   renderDetail(selected);
+  // fly after the detail panel is shown so the framing can leave room for it
+  if (n && flyTo) flyToNode(n);
   syncFams();
   results.innerHTML = "";
   }
@@ -556,9 +844,9 @@ const chip = (n, extra = "") => `<button class="chip" type="button" data-go="${e
 const row = (n, right) => `<button class="row" type="button" data-go="${esc(n.id)}" role="listitem"><span class="ta" lang="ta">${esc(n.ta)}</span><span class="en">${esc(right ?? subtitle(n))}</span></button>`;
 const byRank = (a, b) => a.rank - b.rank;
 function groupedByFamily(works) {
-  return A.families.map(([id, , en]) => {
+  return A.families.map(([id]) => {
     const ws = works.filter((w) => w.fam === id).sort(byRank);
-    return ws.length ? `<div class="group">${esc(en)} · ${ws.length}</div>${ws.map((w) => row(w, "PM " + w.no)).join("")}` : "";
+    return ws.length ? `<div class="group">${esc(famName(id))} · ${ws.length}</div>${ws.map((w) => row(w, "PM " + w.no)).join("")}` : "";
   }).join("");
 }
 const CLASSICAL_ERAS = new Set(["sangam", "post", "bhakti", "chola", "late"]);
@@ -566,7 +854,8 @@ const section = (label, inner) => `<div class="section"><span class="label">${la
 
 function renderDetail(n) {
   if (!n) { detail.classList.remove("open"); detail.innerHTML = ""; return; }
-  let html = `<button class="close" type="button" aria-label="Close details" data-close>×</button>`;
+  const L = S();
+  let html = `<button class="close" type="button" aria-label="${L.close}" data-close>×</button>`;
   if (n.type === "work") {
     const fam = FAM.get(n.fam);
     const people = neighbours(n, "person");
@@ -575,76 +864,80 @@ function renderDetail(n) {
     const vol = neighbours(n, "volume")[0];
     const related = neighbours(n, "work");
     const tagged = adj.get(n.id).has(tag.id);
-    html += `<span class="kicker">Entry · PM ${esc(n.no)}</span>
-      <h2 lang="ta">${esc(n.ta)}</h2>${n.rom ? `<p class="sub">${esc(n.rom)}</p>` : ""}`;
+    html += `<span class="kicker">${esc(L.entryKicker(n.no))}</span>
+      <h2 lang="ta">${esc(n.ta)}</h2>${n.rom && !ta() ? `<p class="sub">${esc(n.rom)}</p>` : ""}`;
     const about = CLASSICAL_ERAS.has(n.date.era) ? window.DESCRIPTIONS.lookup(n.ta, n.authorRaw) : null;
-    if (about) html += section(about.original ? "About the original work" : "About this work", `<p class="about">${esc(about.text)}</p><p class="note">Editorial summary, not part of the Project Madurai catalogue.</p>`);
-    html += section("Author, as catalogued", `<p class="verbatim" lang="ta">${n.authorRaw ? esc(n.authorRaw) : "—"}</p>${people.length ? `<div class="chips">${people.map((p) => chip(p, roleOf.get(n.id + ">" + p.id) ? `<small>${ROLE[roleOf.get(n.id + ">" + p.id)]}</small>` : "")).join("")}</div>` : ""}`);
-    html += section("Genre, as catalogued", `<p class="verbatim" lang="ta">${n.genreRaw ? esc(n.genreRaw) : "—"}</p><div class="chips">${genre.map((g) => chip(g, g.type === "family" ? `<small>${esc(fam.en)}</small>` : "")).concat(tagged ? [chip(tag)] : []).join("")}</div>`);
+    if (about) html += section(about.original ? L.aboutOriginal : L.about, `<p class="about" lang="${lang}">${esc(about.text[lang])}</p><p class="note">${L.editorial}</p>`);
+    html += section(L.author, `<p class="verbatim" lang="ta">${n.authorRaw ? esc(n.authorRaw) : "—"}</p>${people.length ? `<div class="chips">${people.map((p) => { const r = roleOf.get(n.id + ">" + p.id); return chip(p, r ? `<small>${L.roles[r]}</small>` : ""); }).join("")}</div>` : ""}`);
+    html += section(L.genre, `<p class="verbatim" lang="ta">${n.genreRaw ? esc(n.genreRaw) : "—"}</p><div class="chips">${genre.map((g) => chip(g, g.type === "family" && !ta() ? `<small>${esc(fam.en)}</small>` : "")).concat(tagged ? [chip(tag)] : []).join("")}</div>`);
     const era = ERA.get(n.date.era);
-    html += section("Estimated date", `<button class="chip" type="button" data-era="${era.id}"><i class="swatch" style="background:${era.color};display:inline-block;vertical-align:-1px;margin-right:6px"></i>${esc(fmtRange(n.date))}${era.id !== "unknown" ? `<small>${esc(era.en)}</small>` : ""}</button><p class="note">${esc(n.date.note)}</p>`);
-    if (colls.length) html += section("Collection (from the title)", `<div class="chips">${colls.map((c) => chip(c, `<small>${c.count} entries</small>`)).join("")}</div>`);
-    if (related.length) html += section("Related entry (title match)", `<div class="list">${related.map((w) => row(w, "PM " + w.no)).join("")}</div>`);
+    const note = ta() ? `<p class="note">${L.dateNoteTag} <span lang="en">${esc(n.date.note)}</span></p>` : `<p class="note">${esc(n.date.note)}</p>`;
+    html += section(L.date, `<button class="chip date" type="button" data-era="${era.id}"><i class="swatch" style="background:${era.color};display:inline-block;vertical-align:-1px;margin-right:6px"></i>${esc(fmtRange(n.date))}${era.id !== "unknown" ? `<small lang="${ta() ? "ta" : "en"}">${esc(ta() ? era.ta : era.en)}</small>` : ""}</button>${note}`);
+    if (colls.length) html += section(L.collection, `<div class="chips">${colls.map((c) => chip(c, `<small>${L.entries(c.count)}</small>`)).join("")}</div>`);
+    if (related.length) html += section(L.related, `<div class="list">${related.map((w) => row(w, "PM " + w.no)).join("")}</div>`);
     if (vol) {
       const sib = neighbours(vol, "work").filter((w) => w.id !== n.id).sort(byRank);
-      html += section(`Also under PM ${esc(n.no)}`, `<div class="list">${sib.map((w) => row(w)).join("")}</div>`);
+      html += section(esc(L.alsoUnder(n.no)), `<div class="list">${sib.map((w) => row(w)).join("")}</div>`);
     }
     const files = [
       ...n.pdf.map((h) => `<a class="btn primary" href="${esc(fileUrl(h))}" target="_blank" rel="noopener">PDF · ${esc(fileName(h))}</a>`),
-      ...n.uni.map((h) => `<a class="btn ghost" href="${esc(fileUrl(h))}" target="_blank" rel="noopener">Unicode · ${esc(fileName(h))}</a>`),
+      ...n.uni.map((h) => `<a class="btn ghost" href="${esc(fileUrl(h))}" target="_blank" rel="noopener">${L.unicode} · ${esc(fileName(h))}</a>`),
     ];
-    html += section("Read on Project Madurai", files.length ? `<div class="actions">${files.join("")}</div>` : `<p class="note">No file is linked for this entry in the catalogue.</p>`);
+    html += section(L.read, files.length ? `<div class="actions">${files.join("")}</div>` : `<p class="note">${L.noFile}</p>`);
   } else {
     const ws = worksUnder(n).filter(inEra);
-    html += `<span class="kicker">${TYPE_LABEL[n.type]} · ${ws.length} ${ws.length === 1 ? "entry" : "entries"}${eraFilter ? ` of ${n.count}` : ""}</span>
-      <h2 lang="ta">${esc(n.ta)}</h2>${n.en ? `<p class="sub">${esc(n.en)}</p>` : n.rom ? `<p class="sub">${esc(n.rom)}</p>` : ""}`;
+    const sub = ta() ? "" : n.en || n.rom;
+    html += `<span class="kicker">${esc(L.kicker(typeLabel(n.type), ws.length, eraFilter ? n.count : null))}</span>
+      <h2 lang="ta">${esc(n.ta)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}`;
     if (eraFilter) {
       const e = ERA.get(eraFilter);
-      html += `<div class="filter-pill"><span>Era: <b lang="ta">${esc(e.ta)}</b> · ${esc(e.en)}</span><button class="link-btn" type="button" data-era-clear>All eras</button></div>`;
+      html += `<div class="filter-pill"><span>${L.eraPill(e)}</span><button class="link-btn" type="button" data-era-clear>${L.allEras}</button></div>`;
     }
     if (n.type === "family") {
       const subs = neighbours(n, "sub").map((s) => [s, worksUnder(s).filter(inEra).length]).filter(([, c]) => c).sort((a, b) => b[1] - a[1]);
-      if (subs.length) html += section("Genres on this shelf", `<div class="chips">${subs.map(([s, c]) => chip(s, `<small>${c}</small>`)).join("")}</div>`);
+      if (subs.length) html += section(L.genresOnShelf, `<div class="chips">${subs.map(([s, c]) => chip(s, `<small>${c}</small>`)).join("")}</div>`);
     }
-    if (n.type === "sub") html += section("Shelf", `<div class="chips">${chip(byId.get("f:" + n.fam), `<small>${esc(FAM.get(n.fam).en)}</small>`)}</div>`);
+    if (n.type === "sub") html += section(L.shelf, `<div class="chips">${chip(byId.get("f:" + n.fam), ta() ? "" : `<small>${esc(FAM.get(n.fam).en)}</small>`)}</div>`);
     if (n.type === "person") {
       const roles = new Map();
       ws.forEach((w) => { const r = roleOf.get(w.id + ">" + n.id); roles.set(r || "", (roles.get(r || "") || 0) + 1); });
-      const desc = [...roles].map(([r, c]) => `${c} ${r ? ROLE[r] : "as author"}`).join(" · ");
-      html += `<p class="note">Credited on ${desc}.</p>`;
+      html += `<p class="note">${esc(L.credited([...roles].map(([r, c]) => [ta() ? r : r && L.roles[r], c])))}</p>`;
     }
     if (n.type === "collection" || n.type === "volume" || n.type === "sub" || n.type === "tag") {
       const people = [...new Set(ws.flatMap((w) => neighbours(w, "person")))];
-      if (people.length) html += section("People credited", `<div class="chips">${people.slice(0, 30).map((p) => chip(p)).join("")}</div>`);
+      if (people.length) html += section(L.peopleCredited, `<div class="chips">${people.slice(0, 30).map((p) => chip(p)).join("")}</div>`);
     }
     if (n.type === "volume") {
       const files = [...new Set(ws.flatMap((w) => w.pdf))];
-      if (files.length) html += section("Files", `<div class="actions">${files.map((h) => `<a class="btn ghost" href="${esc(fileUrl(h))}" target="_blank" rel="noopener">${esc(fileName(h))}</a>`).join("")}</div>`);
+      if (files.length) html += section(L.files, `<div class="actions">${files.map((h) => `<a class="btn ghost" href="${esc(fileUrl(h))}" target="_blank" rel="noopener">${esc(fileName(h))}</a>`).join("")}</div>`);
     }
-    if (ws.length) html += section("Entries", `<div class="list">${n.type === "family" ? ws.sort(byRank).map((w) => row(w, "PM " + w.no)).join("") : groupedByFamily(ws)}</div>`);
+    if (ws.length) html += section(L.entriesLabel, `<div class="list">${n.type === "family" ? ws.sort(byRank).map((w) => row(w, "PM " + w.no)).join("") : groupedByFamily(ws)}</div>`);
   }
   detail.innerHTML = html;
   detail.classList.add("open");
   detail.scrollTop = 0;
 }
 
-const eraSpan = (e) => (e.id === "unknown" ? "" : e.to === 2026 ? "1900 – today" : `${fmtYear(e.from)} – ${fmtYear(e.to)}`);
-document.getElementById("eras").innerHTML = ERAS.map((e) => `<button class="fam-btn" type="button" data-era="${e.id}" aria-pressed="false"><i class="swatch" style="background:${e.color}"></i><span class="ta" lang="ta">${esc(e.ta)}</span><span class="n">${esc(eraSpan(e))}</span><span class="c">${eraCount.get(e.id) || 0}</span></button>`).join("");
+const gloss = (text) => (ta() || !text ? "" : `<small class="gl" lang="en">${esc(text)}</small>`);
+function renderEras() {
+  document.getElementById("eras").innerHTML = ERAS.map((e) => `<button class="fam-btn" type="button" data-era="${e.id}" aria-pressed="${e.id === eraFilter}"><i class="swatch" style="background:${e.color}"></i><span class="ta" lang="ta">${esc(e.ta)}${gloss(e.id === "modern" ? "Modern" : e.en)}</span><span class="n">${esc(eraSpan(e))}</span><span class="c">${eraCount.get(e.id) || 0}</span></button>`).join("");
+}
+renderEras();
 
 function renderFams() {
   const e = eraFilter && ERA.get(eraFilter);
-  document.getElementById("fams-label").textContent = e ? `2 · Shelves in ${e.en}` : "2 · Shelves, by the catalogue’s genre field";
-  const rows = [...A.families].reverse().map(([id, ta]) => {
+  document.getElementById("fams-label").textContent = e ? S().shelvesIn(e) : S().shelves;
+  const rows = [...A.families].reverse().map(([id, name, en]) => {
     const n = byId.get("f:" + id);
     const c = eraFilter ? worksUnder(n).filter(inEra).length : n.count;
-    return c ? `<button class="fam-btn" type="button" data-go="f:${id}"><i class="swatch" style="background:${FAM.get(id).color}"></i><span class="ta" lang="ta">${esc(ta)}</span><span class="c">${c}</span></button>` : "";
+    return c ? `<button class="fam-btn" type="button" data-go="f:${id}"><i class="swatch" style="background:${FAM.get(id).color}"></i><span class="ta" lang="ta">${esc(name)}${gloss(en)}</span><span class="c">${c}</span></button>` : "";
   }).join("");
-  document.getElementById("fams").innerHTML = rows || `<p class="note">No entries in this era.</p>`;
+  document.getElementById("fams").innerHTML = rows || `<p class="note">${S().noEra}</p>`;
   syncFams();
   }
 
   function syncFams() {
-  document.querySelectorAll("#fams [data-go]").forEach((b) => b.setAttribute("aria-pressed", String(!!selected && b.dataset.go === selected.id)));
+  document.querySelectorAll("#fams [data-go]").forEach((b) => b.setAttribute("aria-pressed", String(!!shelf && b.dataset.go === shelf.id)));
   }
 
 function setEra(id) {
@@ -652,14 +945,11 @@ function setEra(id) {
   document.querySelectorAll("#eras [data-era]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.era === eraFilter)));
   document.querySelectorAll("#era-section [data-era-clear]").forEach((b) => (b.hidden = !eraFilter));
   renderFams();
-  if (selected && selected.type === "work") selected = null;
+  if (selected && selected.type === "work") selected = shelf;
   computeHL();
   refresh();
   renderDetail(selected);
-  if (eraFilter && lens === "timeline" && !selected) {
-    const cx = bandLeft(ERA.get(eraFilter).k) + BAND / 2;
-    fly({ x: cx, y: 60, z: 520 }, { x: cx, y: 0, z: 0 });
-  }
+  if (lens === "timeline" && !selected) flyBox(eraFilter ? colBox(ERA.get(eraFilter)) : GRID_BOX);
 }
 
 document.addEventListener("click", (e) => {
@@ -668,19 +958,20 @@ document.addEventListener("click", (e) => {
   if (er) return setEra(er.closest("#eras") && er.dataset.era === eraFilter ? null : er.dataset.era);
   const go = e.target.closest("[data-go]");
   if (go) {
-    if (go.closest("#fams") && selected && selected.id === go.dataset.go) return select(null, { flyTo: false });
+    if (go.closest("#fams") && shelf && shelf.id === go.dataset.go && selected === shelf) return select(null, { flyTo: false });
     return select(byId.get(go.dataset.go));
   }
-  if (e.target.closest("[data-close]")) select(null, { flyTo: false });
+  if (e.target.closest("[data-close]")) closeDetail();
 });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && selected) select(null, { flyTo: false }); });
+function closeDetail() { select(shelf && selected !== shelf ? shelf : null, { flyTo: false }); }
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && selected) closeDetail(); });
 
 renderFams();
 
 const workCount = A.works.length;
 const pmCount = new Set(A.works.map((w) => w[0])).size;
 
-document.getElementById("source-note").innerHTML = `Source: <a href="${A.source.url}" target="_blank" rel="noopener">Project Madurai list of works</a>${A.source.updated ? `, updated ${esc(A.source.updated)}` : ""}. Titles, author lines, genres and file links are copied as given. Shelves, genres, collections and credit roles are derived only from those words. Romanisation is automatic.`;
+const renderSource = () => (document.getElementById("source-note").innerHTML = S().source(A.source.url, A.source.updated));
 
 const TABS = [
   ["family", "Shelves", (n) => n.type === "family"],
@@ -696,11 +987,15 @@ function showTab(key) {
   tabsEl.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === key)));
   const items = nodes.filter(pred);
   if (key === "work") listEl.innerHTML = items.sort(byRank).map((w) => row(w, "PM " + w.no)).join("");
-  else listEl.innerHTML = items.sort((a, b) => (b.count || 0) - (a.count || 0)).map((n) => row(n, `${n.en ? n.en + " · " : ""}${n.count}`)).join("");
+  else listEl.innerHTML = items.sort((a, b) => (b.count || 0) - (a.count || 0)).map((n) => row(n, `${n.en && !ta() ? n.en + " · " : ""}${n.count}`)).join("");
+  currentTab = key;
 }
-tabsEl.innerHTML = TABS.map(([k, label]) => `<button class="tab" type="button" role="tab" data-tab="${k}">${label}</button>`).join("");
+let currentTab = "collection";
+const renderTabs = () => {
+  tabsEl.innerHTML = TABS.map(([k]) => `<button class="tab" type="button" role="tab" data-tab="${k}">${S().tabs[k]}</button>`).join("");
+  showTab(currentTab);
+};
 tabsEl.addEventListener("click", (e) => { const t = e.target.closest("[data-tab]"); if (t) showTab(t.dataset.tab); });
-showTab("collection");
 
 const q = document.getElementById("q");
 const results = document.getElementById("results");
@@ -716,11 +1011,11 @@ q.addEventListener("input", () => {
     if (isNo) return n.type === "work" && String(parseInt(n.no, 10)) === raw;
     return n.text.includes(s) || (k && k.length >= 3 && n.key.includes(k));
   }).sort((a, b) => {
-    const ta = a.ta.toLowerCase().includes(s) || (k && looseKey(a.rom).startsWith(k)) ? 0 : 1;
-    const tb = b.ta.toLowerCase().includes(s) || (k && looseKey(b.rom).startsWith(k)) ? 0 : 1;
-    return ta - tb || TYPE_ORDER[a.type] - TYPE_ORDER[b.type] || (b.count || 0) - (a.count || 0) || (a.rank ?? 0) - (b.rank ?? 0);
+    const hitA = a.ta.toLowerCase().includes(s) || (k && looseKey(a.rom).startsWith(k)) ? 0 : 1;
+    const hitB = b.ta.toLowerCase().includes(s) || (k && looseKey(b.rom).startsWith(k)) ? 0 : 1;
+    return hitA - hitB || TYPE_ORDER[a.type] - TYPE_ORDER[b.type] || (b.count || 0) - (a.count || 0) || (a.rank ?? 0) - (b.rank ?? 0);
   }).slice(0, 40);
-  results.innerHTML = matches.length ? matches.map((n) => row(n, n.type === "work" ? `PM ${n.no}` : `${TYPE_LABEL[n.type]} · ${n.count}`)).join("") : `<p class="note">No matches in the catalogue.</p>`;
+  results.innerHTML = matches.length ? matches.map((n) => row(n, n.type === "work" ? `PM ${n.no}` : `${typeLabel(n.type)} · ${n.count}`)).join("") : `<p class="note">${S().noMatch}</p>`;
 });
 q.addEventListener("keydown", (e) => {
   if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
@@ -734,9 +1029,44 @@ const sheetToggle = railEl.querySelector(".sheet-toggle");
 sheetToggle.addEventListener("click", () => {
   const expanded = railEl.classList.toggle("expanded");
   sheetToggle.setAttribute("aria-expanded", String(expanded));
-  sheetToggle.textContent = expanded ? "Hide filters" : "Eras & shelves";
+  sheetToggle.textContent = expanded ? S().sheetClose : S().sheetOpen;
 });
-graph.cameraPosition({ x: 160, y: 260, z: 1250 }, { x: 0, y: 0, z: 0 });
+
+function applyLang(next) {
+  lang = next;
+  try { sessionStorage.setItem("atlas-lang", lang); } catch {}
+  document.documentElement.lang = lang;
+  const L = S();
+  document.querySelectorAll("[data-i18n]").forEach((x) => (x.textContent = L[x.dataset.i18n]));
+  document.querySelectorAll("[data-i18n-aria]").forEach((x) => x.setAttribute("aria-label", L[x.dataset.i18nAria]));
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((x) => (x.placeholder = L[x.dataset.i18nPlaceholder]));
+  document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+  sheetToggle.textContent = railEl.classList.contains("expanded") ? L.sheetClose : L.sheetOpen;
+  renderEras();
+  renderFams();
+  renderTabs();
+  renderSource();
+  bandSubs.forEach(([s, e]) => (s.text = bandText(e)));
+  syncRowGlosses();
+  syncHint();
+  haloSubs.forEach(([s, f, n]) => (s.text = haloText(f, n)));
+  renderDetail(selected);
+  if (q.value.trim()) q.dispatchEvent(new Event("input"));
+}
+document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => b.dataset.lang !== lang && applyLang(b.dataset.lang)));
+applyLang(lang);
+const HOME = [{ x: 160, y: 260, z: 1250 }, { x: 0, y: 0, z: 0 }];
+graph.cameraPosition(...HOME);
+function resetView() {
+  q.value = "";
+  matches = [];
+  if (eraFilter) setEra(null);
+  select(null, { flyTo: false });
+  if (lens === "timeline") flyBox(GRID_BOX);
+  else fly(...HOME);
+}
+ready = true;
+document.getElementById("reset-view").addEventListener("click", resetView);
 document.getElementById("loading").remove();
 window.__atlas = { graph, nodes, links: validLinks, select, byId, setLens, setEra, eraCount };
 </script>

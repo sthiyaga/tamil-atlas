@@ -12,10 +12,10 @@ or account: three files you can host anywhere that serves static files.
 
 | File | Size | What it holds |
 | --- | --- | --- |
-| `index.html` | ~48 KB | The whole page: markup, CSS and the JavaScript that builds and draws the graph. |
-| `data.js` | ~448 KB | `window.ATLAS`: the catalogue data, copied from the Project Madurai page. |
-| `dates.js` | ~24 KB | `window.DATING`: the era table and the rules that give an entry an estimated date. |
-| `descriptions.js` | ~28 KB | `window.DESCRIPTIONS`: short editorial descriptions of the classical works. |
+| `index.html` | ~68 KB | The whole page: markup, CSS and the JavaScript that builds and draws the graph. |
+| `data.js` | ~446 KB | `window.ATLAS`: the catalogue data, copied from the Project Madurai page. |
+| `dates.js` | ~23 KB | `window.DATING`: the era table and the rules that give an entry an estimated date. |
+| `descriptions.js` | ~70 KB | `window.DESCRIPTIONS`: short editorial descriptions of the classical works, in English and Tamil. |
 | `README.md` | | This file. |
 
 `index.html` loads `data.js`, `dates.js` and `descriptions.js` with plain
@@ -23,8 +23,11 @@ or account: three files you can host anywhere that serves static files.
 
 ### What's in `descriptions.js`
 
-One to three sentences in English on each classical work (entries dated before
-1800). These are editorial and not from Project Madurai; the panel says so.
+One to three sentences on each classical work (entries dated before 1800), in
+English and Tamil. Each text is a pair `{ en, ta }` built with `T(en, ta)`.
+These are editorial and not from Project Madurai; the panel says so. The Tamil
+versions were checked against the English for matching facts and numbers, but
+should still be reviewed by a fluent Tamil reader.
 
 - Rules are `[title regex, text, optional author regex]`; the first match wins,
   so specific rules come before general ones. Every volume of a work shares one text.
@@ -94,23 +97,48 @@ credited author. Rules:
 | `history` | வரலாறு | History & biography |
 | `other` | பிற | Other |
 
+## Languages (தமிழ் / English)
+
+The switch next to the title changes the whole interface. The rule:
+
+- **Catalogue data always stays in Tamil**: titles, author lines and genres, exactly
+  as Project Madurai gives them.
+- **Everything else follows the switch**: labels, era and shelf names, dates
+  (கி.மு. / கி.பி. or BCE / CE), hints, the legend, the source note and descriptions.
+- **English mode** adds help under every Tamil name: romanisation for titles and
+  people, English names for eras and shelves.
+- **Tamil mode** is fully Tamil, with no English glosses. The scholarly dating notes
+  in `dates.js` exist only in English, so they're marked as English-only there.
+- The page starts in the browser's language and remembers the choice for the visit.
+  Interface strings live in the `STR` table (`en` and `ta`) in `index.html`.
+
 ## Using the page
 
 - **Search**: titles (Tamil or romanised), people, genres or a PM number
   (for example `திருக்குறள்`, `kambar`, `அந்தாதி`, `425`). Enter opens the top result.
 - **Layouts**:
   - *Catalogue* (default): entries grouped shelf by shelf.
-  - *Timeline*: entries placed in era bands from oldest to today.
+  - *Timeline*: a flat grid, seen face-on. Eras run left to right (oldest
+    first) and shelves top to bottom. Each cell packs its entries into a tidy
+    block, so the size of a block is the count. Row labels give the shelf
+    name, and in English mode its English name too. Each era header shows
+    its name, date range and count, and each row ends with its count of
+    undated entries. "Date unknown" sits in a dimmer grey strip on the
+    right, so it doesn't dominate. People, genres and links are hidden here.
+    Click an entry and the camera frames it together with its author's other
+    entries, which light up across eras.
   - *Constellation*: a free force layout where each shelf forms its own
     cluster around its label.
-- **Era filter**: pick an era to narrow the shelf list to that era. Click it
-  again, or "All eras", to clear it.
+- **Era filter**: pick an era to narrow the shelf list to that era (in Timeline
+  it also zooms to that era's column). Click it again, or "All eras", to clear it.
 - **Shelf filter**: pick a shelf to highlight it. Click it again to clear it
   (same behaviour as eras).
 - **Detail panel**: click any node, or a search result, to open it. Entries
   show a short description (classical works only), author, genre, estimated date and related entries, with links back to
   Project Madurai. People show everything credited to them. Close with × or Escape.
-- **Navigation**: drag to orbit, scroll to zoom.
+- **Navigation**: in Catalogue and Constellation, drag to orbit and scroll to
+  zoom. In Timeline the camera stays face-on: drag to pan, scroll to zoom.
+  "Reset view" frames the current layout again.
 
 ## Colours
 
@@ -119,13 +147,15 @@ Each colour means one thing only:
 - **Shelves**: a warm ramp from gold through orange and red to rose. Entry dots
   always take their shelf's colour, in every layout.
 - **Eras**: one blue hue, palest for the oldest era and deepest for today.
-  Grey for "Date unknown". Used for era swatches and the Timeline bands, never
-  for dots.
+  Grey for "Date unknown". Used for era swatches, the Timeline columns and
+  their headers, never for dots. The undated entries in Timeline are grey too.
 - **People**: teal.
 - **Genres / collections**: cream.
 
-The rest of the page uses a deep green-black background, with Noto Serif Tamil
-(Google Fonts) for Tamil text.
+The rest of the page uses a deep green-black background. Fonts come from
+Google Fonts: Noto Serif Tamil for Tamil text and Geist for English text and
+numbers. The canvas labels in the 3D view use Geist with Noto Serif Tamil as a
+fallback, so mixed labels like கி.பி. 900 – 1300 render properly.
 
 ## Mobile
 
@@ -141,7 +171,7 @@ These load from CDNs at runtime, so the page needs an internet connection:
 - `three@0.180.0` (esm.sh)
 - `3d-force-graph@1` (esm.sh)
 - `three-spritetext@1` (esm.sh)
-- Noto Serif Tamil (fonts.googleapis.com)
+- Noto Serif Tamil and Geist (fonts.googleapis.com)
 
 For fully offline use, download these and point the imports at local copies.
 
@@ -169,3 +199,12 @@ Pages, S3).
 - Intro text shortened to "Project Madurai list of works, linked by author,
   genre, collection and shared volume."
 - Short descriptions of the classical works in the detail panel (`descriptions.js`).
+- தமிழ் / English switch for the whole interface, with Tamil versions of every description.
+- Timeline rebuilt as a flat era-by-shelf grid: face-on camera (pan and zoom,
+  no orbit), packed cells, shelf row labels, era headers with dates and counts,
+  a grey "Date unknown" strip, and same-author entries lit up and framed when
+  you click an entry.
+- Larger, brighter small labels in Timeline (English glosses, era dates and
+  counts, row counts), set in Geist.
+- Fix: Tamil date labels in Timeline (கி.மு. / கி.பி., இன்று) showed as empty
+  boxes because the canvas font had no Tamil fallback.
